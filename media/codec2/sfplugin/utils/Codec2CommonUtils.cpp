@@ -60,8 +60,11 @@ static bool isP010Allowed() {
     // This is the api level to which VSR requirement the device conform.
     static const int32_t kVendorApiLevel =
         base::GetIntProperty<int32_t>("ro.vendor.api_level", 0);
+    // A device whose gralloc allocates P010 and whose GPU cannot sample it says so: its decoders
+    // put 10-bit video out as 8-bit instead of into buffers nothing can draw
+    static const bool kP010Disabled = base::GetBoolProperty("debug.c2.p010_disabled", false);
 
-    return kVendorApiLevel >= __ANDROID_API_T__;
+    return kVendorApiLevel >= __ANDROID_API_T__ && !kP010Disabled;
 }
 
 static bool isP210Allowed() {
